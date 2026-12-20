@@ -278,7 +278,7 @@ void GUI_RenderImage(JSContext *ctx, JSValueConst element)
     int size = JS_GetBlobSize(ctx, data);
     uint8_t *imageData = malloc(size);
     int status = JS_GetBlobUint8Array(ctx, data, imageData);
-    if (status < 0)
+    if (status != size)
     {
         JS_FreeValue(ctx, data);
         free(imageData);
@@ -308,6 +308,14 @@ void GUI_RenderImage(JSContext *ctx, JSValueConst element)
 
     free(imageExt);
     free(imageData);
+
+    // The data could not be decoded as an image.
+    if (!IsImageValid(*img))
+    {
+        free(img);
+        GUI_RenderImagePlaceholder(ctx, element);
+        return;
+    }
 
     Texture2D *texture = tex_alloc();
     *texture = LoadTextureFromImage(*img);
