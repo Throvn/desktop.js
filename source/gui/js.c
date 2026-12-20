@@ -116,7 +116,8 @@ static JSValue GUI_CreateBuiltInElement(JSContext *ctx, int argc, JSValueConst *
         JSValue child = JS_DupValue(ctx, argv[2 + i]);
         if (!JS_IsObject(argv[2 + i]))
         {
-            child = GUI_ToStringElement(ctx, child);
+            JS_FreeValue(ctx, child);
+            child = GUI_ToStringElement(ctx, argv[2 + i]);
         }
         JS_SetPropertyUint32(ctx, children, i, child);
     }
@@ -141,7 +142,8 @@ static JSValue GUI_CreateCustomElement(JSContext *ctx, int argc, JSValueConst *a
         JSValue child = JS_DupValue(ctx, argv[2 + i]);
         if (JS_IsString(argv[2 + i]))
         {
-            child = GUI_ToStringElement(ctx, child);
+            JS_FreeValue(ctx, child);
+            child = GUI_ToStringElement(ctx, argv[2 + i]);
         }
         JS_SetPropertyUint32(ctx, children, i, child);
     }
