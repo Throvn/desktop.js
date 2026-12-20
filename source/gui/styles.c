@@ -208,8 +208,8 @@ uint16_t STYLES_GetGap(JSContext *ctx, JSValueConst element)
         return 0;
     }
 
-    uint16_t gap;
-    int failed = JS_ToUint32(ctx, (uint32_t *)&gap, gapValue);
+    uint32_t gap;
+    int failed = JS_ToUint32(ctx, &gap, gapValue);
     JS_FreeValue(ctx, gapValue);
     if (failed)
         return 0;
