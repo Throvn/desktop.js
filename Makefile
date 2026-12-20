@@ -48,7 +48,10 @@ else
     TXIKI_CMAKE_FLAGS += -DCURL_INCLUDE_DIR=$(CURDIR)/lib/curl/include -DCURL_LIBRARY=$(CURDIR)/$(CURL_LIBRARY)
     # txiki.js has its own SHA1() function, which clashes with the one of the static OpenSSL.
     TXIKI_CMAKE_FLAGS += -DCMAKE_C_FLAGS=-DSHA1=tjs_SHA1
-    OS_FLAGS = -lpthread -Wl,-Bstatic -lffi -lssl -lcrypto -lz -Wl,-Bdynamic -lm -ldl
+    # Ask pkg-config for the static libraries, as the dependencies of OpenSSL differ
+    # between distributions (e.g. newer ones also need zstd).
+    STATIC_LIBS := $(shell pkg-config --static --libs-only-l libffi openssl zlib)
+    OS_FLAGS = -lpthread -Wl,-Bstatic $(STATIC_LIBS) -Wl,-Bdynamic -lm -ldl
 endif
 
 CFLAGS = -Ilib/raylib/src \
