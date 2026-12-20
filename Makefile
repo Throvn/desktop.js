@@ -94,6 +94,10 @@ debug release: clean $(OBJS) $(LIBRARY_FILES)
 ifneq ($(findstring clang,$(shell $(CC) --version)),)
     TXIKI_CMAKE_FLAGS = -DCMAKE_C_FLAGS="-Wno-unknown-warning-option -Wno-error=unterminated-string-initialization"
 endif
+# Use the libffi of the system instead of building the copy bundled with txiki.js.
+# The final executable links against the system one (-lffi) anyway,
+# and the bundled copy fails to build with recent versions of the autotools.
+TXIKI_CMAKE_FLAGS += -DUSE_EXTERNAL_FFI=ON
 lib/txiki.js/libtjs.a:
 	cd lib/txiki.js/ && cmake . $(TXIKI_CMAKE_FLAGS) && make
 
