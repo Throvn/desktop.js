@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #ifdef __linux__
@@ -87,27 +88,30 @@ extern CliArgs *args;
 /// @note Don't forget to free.
 char *getFontSourcePath()
 {
-    int resourcePathLength = 0;
+    // Length of the part of the path which leads from the resource folder to the js file.
+    // len('index.js') = 8
+    int suffixLength = 8;
     char *jsPath = getJavaScriptSourcePath();
-    if (jsPath)
-    {
-        // len('index.js') = 8
-        resourcePathLength = strlen(jsPath) - 8;
-    }
-    else
+    if (!jsPath)
     {
         // Go into development mode, and use the path supplied from the commandline.
-        jsPath = calloc(1, PATH_MAX);
-        strcpy(jsPath, args->variables[2]);
+        jsPath = strdup(args->variables[2]);
 
         // len('javascript/index.js') = 10 + 1 + 8 = 19
-        resourcePathLength = strlen(jsPath) - 19;
+        suffixLength = 19;
     }
 
-    char *path = calloc(1, PATH_MAX);
-    strncpy(path, jsPath, resourcePathLength - 1);
+    // Everything in front of the suffix, without the slash in between.
+    int resourcePathLength = (int)strlen(jsPath) - suffixLength - 1;
 
-    strcat(path, "/assets/fonts/");
+    char *path = calloc(1, PATH_MAX);
+    if (resourcePathLength >= 0)
+        snprintf(path, PATH_MAX, "%.*s/assets/fonts/", resourcePathLength, jsPath);
+    else
+        // The js path has no leading folder, so the resources are relative to the working directory.
+        snprintf(path, PATH_MAX, "./assets/fonts/");
+
+    free(jsPath);
 
     return path;
 }
