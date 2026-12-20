@@ -55,6 +55,15 @@ jobs:
           mkdir -p releases/
           mv djs-${{ matrix.triplet }} releases/
 
+      - name: Check that only glibc is linked dynamically (Linux)
+        if: startsWith(matrix.os, 'ubuntu-')
+        run: |
+          ldd releases/djs-${{ matrix.triplet }}
+          if ldd releases/djs-${{ matrix.triplet }} | grep -vE 'linux-vdso|ld-linux|libc\.so|libm\.so'; then
+            echo "The executable depends on shared libraries other than glibc."
+            exit 1
+          fi
+
       - name: Upload artifacts (per platform)
         uses: actions/upload-artifact@v4
         with:
