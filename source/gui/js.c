@@ -107,7 +107,7 @@ static JSValue GUI_CreateBuiltInElement(JSContext *ctx, int argc, JSValueConst *
     JSValue element = JS_NewObject(ctx);
     JS_SetPropertyStr(ctx, element, "type", JS_DupValue(ctx, argv[0]));
 
-    JSValue props = JS_IsNull(argv[1]) ? JS_NewObject(ctx) : JS_DupValue(ctx, argv[1]);
+    JSValue props = JS_IsNull(argv[1]) || JS_IsUndefined(argv[1]) ? JS_NewObject(ctx) : JS_DupValue(ctx, argv[1]);
     JS_SetPropertyStr(ctx, element, "props", props);
 
     JSValue children = JS_NewArray(ctx);
@@ -133,7 +133,7 @@ static JSValue GUI_CreateCustomElement(JSContext *ctx, int argc, JSValueConst *a
 
     JS_SetPropertyStr(ctx, element, "type", JS_NewString(ctx, "custom"));
 
-    JSValue props = JS_IsNull(argv[1]) ? JS_NewObject(ctx) : JS_DupValue(ctx, argv[1]);
+    JSValue props = JS_IsNull(argv[1]) || JS_IsUndefined(argv[1]) ? JS_NewObject(ctx) : JS_DupValue(ctx, argv[1]);
     JS_SetPropertyStr(ctx, element, "props", props);
 
     JSValue children = JS_NewArray(ctx);
