@@ -21,6 +21,7 @@ static JSValue createMouseEvent(JSContext *ctx, const char *type)
 
     JS_FreeValue(ctx, global);
     JS_FreeValue(ctx, eventConstructorFunc);
+    JS_FreeValue(ctx, eventPrototype);
     JS_FreeValue(ctx, eventType);
 
     return mouseEvent;
@@ -96,7 +97,7 @@ static void EVENT_InvokeCallback(JSContext *ctx, JSValueConst element, JSValueCo
     }
 
     // Create a symbol where we can track if the stopPropagation function was called from js.
-    JSValue stoppedSymbol = JS_DupValue(ctx, JS_NewSymbol(ctx, "stopped", false));
+    JSValue stoppedSymbol = JS_NewSymbol(ctx, "stopped", false);
     JSAtom stoppedAtom = JS_ValueToAtom(ctx, stoppedSymbol);
 
     JSValue stopPropagationFunc = JS_NewCFunctionData(ctx, js_stopPropagation, 0, 0, 1, &stoppedSymbol);
@@ -178,7 +179,8 @@ static void EVENT_OnFocus(JSContext *ctx, JSValueConst element, int *stopPropaga
     }
 
     // Call focusIn event (after focusOut of old element).
-    JS_Call(ctx, focusInFunc, JS_UNDEFINED, 0, &JS_UNDEFINED);
+    JSValue ret = JS_Call(ctx, focusInFunc, JS_UNDEFINED, 0, &JS_UNDEFINED);
+    JS_FreeValue(ctx, ret);
     JS_FreeValue(ctx, focusInFunc);
 }
 
