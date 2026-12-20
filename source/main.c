@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include "../lib/raylib/src/raylib.h"
@@ -103,7 +104,7 @@ int main(int argc, const char **argv)
     JSRuntime *rt = JS_GetRuntime(ctx);
     JSMemoryUsage usage;
     JS_ComputeMemoryUsage(rt, &usage);
-    printf("\nObject count:  %lld\nMem used size: %lld\nString count:  %lld\n", usage.obj_count, usage.memory_used_size, usage.str_count);
+    printf("\nObject count:  %" PRId64 "\nMem used size: %" PRId64 "\nString count:  %" PRId64 "\n", usage.obj_count, usage.memory_used_size, usage.str_count);
 
     TJS_FreeRuntime(qrt);
     free(clayArenaMemory);
