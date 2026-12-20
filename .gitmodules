@@ -7,3 +7,7 @@
 [submodule "raylib"]
 	path = lib/raylib
 	url = https://github.com/raysan5/raylib
+[submodule "lib/curl"]
+	path = lib/curl
+	url = https://github.com/curl/curl
+	shallow = true
