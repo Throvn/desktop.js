@@ -1,3 +1,4 @@
+#include <limits.h>
 #include "../platform.h"
 #include "fonts.h"
 #include "raylib.h"
@@ -416,11 +417,12 @@ int STYLES_GetFontFace(JSContext *ctx, JSValueConst element)
     }
 
     char *fontPath = getFontSourcePath();
-    strncat(fontPath, string, strlen(fontPath) - 1);
+    strncat(fontPath, string, PATH_MAX - strlen(fontPath) - 1);
     printf("String: %s\n", fontPath);
     Font font = LoadFont(fontPath);
     if (!IsFontValid(font))
     {
+        free(fontPath);
         JS_FreeCString(ctx, string);
         return 0;
     }
