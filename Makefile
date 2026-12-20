@@ -88,8 +88,14 @@ debug release: clean $(OBJS) $(LIBRARY_FILES)
 
 # If we don't have the static library for txiki yet,
 # build the entire library first.
+# QuickJS is compiled with -Werror, so warnings introduced by newer compilers break the build.
+# Recent clang versions warn about unterminated string initializers, don't treat this as an error.
+# Older clang versions don't know the warning yet, so the unknown option is silenced as well.
+ifneq ($(findstring clang,$(shell $(CC) --version)),)
+    TXIKI_CMAKE_FLAGS = -DCMAKE_C_FLAGS="-Wno-unknown-warning-option -Wno-error=unterminated-string-initialization"
+endif
 lib/txiki.js/libtjs.a:
-	cd lib/txiki.js/ && cmake . && make
+	cd lib/txiki.js/ && cmake . $(TXIKI_CMAKE_FLAGS) && make
 
 # If we don't have the static library for raylib yet,
 # build the entire library first.
